@@ -91,6 +91,30 @@ public class MovieService {
         return topKMatches(matchs, 3);
     }
 
+    public List<MovieMatch> similarMovies(String title) {
+        Movie selectedMovie = findMovie(title);
+        List<MovieMatch> matches = new ArrayList<>();
+
+        for (Movie movie : moviesEmbedding) {
+            if (movie.getTitle().equalsIgnoreCase(title)) {
+                continue;
+            }
+
+            double similarity = cosine(
+                    selectedMovie.getEmbedding(),
+                    movie.getEmbedding());
+
+            MovieMatch match = new MovieMatch(
+                    movie.getTitle(),
+                    movie.getDescription(),
+                    similarity);
+
+            matches.add(match);
+        }
+        sortBySimilarity(matches);
+        return topKMatches(matches, 3);
+    }
+
     private double cosine(float[] a, float[] b) {
         double dotProduct = 0.0;
         double normA = 0.0;
