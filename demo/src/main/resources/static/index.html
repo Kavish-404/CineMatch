@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineMatch — AI Movie Discovery</title>
+  <style>
+    :root {
+      --bg: #0d0d10;
+      --surface: #16161c;
+      --surface-hover: #1e1e26;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f5f5f7;
+      --muted: #a1a1aa;
+      --accent: #e50914;
+      --accent-hover: #f6121d;
+      --good: #46d369;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(229, 9, 20, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 10%, rgba(80, 70, 229, 0.12), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #e50914, #b20710);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.5px;
+      box-shadow: 0 8px 24px rgba(229, 9, 20, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      margin-bottom: 32px;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero h2 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      background: #0b0b0e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(229, 9, 20, 0.2);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 13px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .quick-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: #d4d4d8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .chip:hover {
+      background: rgba(229, 9, 20, 0.15);
+      border-color: rgba(229, 9, 20, 0.45);
+      color: #fff;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 1.12rem;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.18);
+      background: var(--surface-hover);
+    }
+
+    .card.highlight {
+      border-color: rgba(229, 9, 20, 0.45);
+      background: linear-gradient(180deg, rgba(229, 9, 20, 0.08), var(--surface));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .score {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--good);
+      background: rgba(70, 211, 105, 0.12);
+      border: 1px solid rgba(70, 211, 105, 0.25);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .status {
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .status.error {
+      display: block;
+      background: rgba(229, 9, 20, 0.12);
+      border: 1px solid rgba(229, 9, 20, 0.35);
+      color: #fca5a5;
+    }
+
+    .status.loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">N</div>
+        <div>
+          <h1>CineMatch</h1>
+          <span>Semantic Movie Recommendations</span>
+        </div>
+      </div>
+      <div class="badge" id="catalogCount">Loading catalog...</div>
+    </header>
+
+    <section class="hero">
+      <h2>Describe what you feel like watching</h2>
+      <p>Search by plot, mood, or theme — powered by vector embeddings and cosine similarity.</p>
+
+      <form class="search-bar" id="searchForm">
+        <input
+          id="queryInput"
+          class="search-input"
+          type="text"
+          placeholder="e.g. astronaut stranded in space trying to survive..."
+          required
+        />
+        <button class="btn" id="searchBtn" type="submit">Search Movies</button>
+      </form>
+
+      <div class="quick-prompts">
+        <span class="quick-label">Try:</span>
+        <button type="button" class="chip" data-query="astronauts surviving in deep space">Space survival</button>
+        <button type="button" class="chip" data-query="action revenge underworld">Action &amp; revenge</button>
+        <button type="button" class="chip" data-query="father searching for his son">Father &amp; son</button>
+        <button type="button" class="chip" data-query="mind-bending psychological mystery">Psychological mystery</button>
+      </div>
+    </section>
+
+    <div id="statusBox" class="status"></div>
+
+    <section id="resultsSection" class="hidden">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title" id="resultsTitle">Top Matches</h2>
+          <p class="section-sub" id="resultsSub"></p>
+        </div>
+        <button class="btn-ghost" id="clearResultsBtn" type="button">Clear</button>
+      </div>
+      <div class="grid" id="resultsGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Browse Catalog</h2>
+          <p class="section-sub">Click "Find Similar" on any movie to get the top 3 closest titles.</p>
+        </div>
+      </div>
+      <div class="grid" id="catalogGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    const searchForm = document.getElementById("searchForm");
+    const queryInput = document.getElementById("queryInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const statusBox = document.getElementById("statusBox");
+    const resultsSection = document.getElementById("resultsSection");
+    const resultsTitle = document.getElementById("resultsTitle");
+    const resultsSub = document.getElementById("resultsSub");
+    const resultsGrid = document.getElementById("resultsGrid");
+    const clearResultsBtn = document.getElementById("clearResultsBtn");
+    const catalogGrid = document.getElementById("catalogGrid");
+    const catalogCount = document.getElementById("catalogCount");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setLoading(isLoading, message = "Finding best matches...") {
+      searchBtn.disabled = isLoading;
+      if (isLoading) {
+        statusBox.className = "status loading";
+        statusBox.innerHTML = `<div class="spinner"></div><span>${escapeHtml(message)}</span>`;
+      } else {
+        statusBox.className = "status";
+        statusBox.innerHTML = "";
+      }
+    }
+
+    function showError(message) {
+      statusBox.className = "status error";
+      statusBox.textContent = message;
+    }
+
+    function renderResults(title, subtitle, matches) {
+      resultsTitle.textContent = title;
+      resultsSub.textContent = subtitle;
+      resultsGrid.innerHTML = matches.map((m) => {
+        const pct = Math.max(0, Math.min(100, m.match * 100)).toFixed(1);
+        return `
+          <article class="card highlight">
+            <div>
+              <div class="card-top">
+                <h3>${escapeHtml(m.title)}</h3>
+                <span class="score">${pct}% match</span>
+              </div>
+              <p style="margin-top: 8px;">${escapeHtml(m.description)}</p>
+            </div>
+            <div class="card-actions">
+              <button class="btn-ghost similar-btn" type="button" data-title="${escapeHtml(m.title)}">
+                Find Similar
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+      resultsSection.classList.remove("hidden");
+      resultsSection.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    async function searchMovies(query) {
+      setLoading(true, `Searching for "${query}"...`);
+      try {
+        const res = await fetch(`/movies/search?query=${encodeURIComponent(query)}`);
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        const data = await res.json();
+        setLoading(false);
+        renderResults("Top Search Matches", `Query: "${query}"`, data);
+      } catch (err) {
+        showError(`Could not search movies: ${err.message}`);
+        searchBtn.disabled = false;
+      }
+    }
+
+    async function findSimilar(title) {
+      setLoading(true, `Finding movies similar to "${title}"...`);
+      try {
+        const res = await fetch(`/movies/${encodeURIComponent(title)}/similar`);
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        const data = await res.json();
+        setLoading(false);
+        renderResults(`Similar to "${title}"`, "Ranked by cosine similarity", data);
+      } catch (err) {
+        showError(`Could not find similar movies: ${err.message}`);
+        searchBtn.disabled = false;
+      }
+    }
+
+    async function loadCatalog() {
+      try {
+        const res = await fetch("/movies");
+        if (!res.ok) throw new Error(`Failed to load catalog (${res.status})`);
+        const movies = await res.json();
+        catalogCount.textContent = `${movies.length} movies indexed`;
+        catalogGrid.innerHTML = movies.map((m) => `
+          <article class="card">
+            <div>
+              <div class="card-top">
+                <h3>${escapeHtml(m.title)}</h3>
+              </div>
+              <p style="margin-top: 8px;">${escapeHtml(m.description)}</p>
+            </div>
+            <div class="card-actions">
+              <button class="btn-ghost similar-btn" type="button" data-title="${escapeHtml(m.title)}">
+                Find Similar
+              </button>
+            </div>
+          </article>
+        `).join("");
+      } catch (err) {
+        catalogCount.textContent = "Catalog unavailable";
+        showError(err.message);
+      }
+    }
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const query = queryInput.value.trim();
+      if (query) searchMovies(query);
+    });
+
+    document.querySelectorAll(".chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const query = chip.dataset.query;
+        queryInput.value = query;
+        searchMovies(query);
+      });
+    });
+
+    clearResultsBtn.addEventListener("click", () => {
+      resultsSection.classList.add("hidden");
+      resultsGrid.innerHTML = "";
+    });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".similar-btn");
+      if (btn && btn.dataset.title) {
+        findSimilar(btn.dataset.title);
+      }
+    });
+
+    loadCatalog();
+  </script>
+</body>
+</html>

@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.MovieService;
+import com.example.demo.Model.MovieData;
 import com.example.demo.Model.MovieMatch;
 
 @RestController
@@ -15,6 +16,11 @@ public class MovieController {
 
     public MovieController(MovieService movieService) {
         this.movieService = movieService;
+    }
+
+    @GetMapping
+    public List<MovieData> getAllMovies() {
+        return movieService.getAllMovies();
     }
 
     @GetMapping("/search")

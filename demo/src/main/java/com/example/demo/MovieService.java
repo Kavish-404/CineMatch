@@ -61,6 +61,14 @@ public class MovieService {
 
     }
 
+    public List<MovieData> getAllMovies() {
+        List<MovieData> movies = new ArrayList<>(moviesEmbedding.size());
+        for (Movie movie : moviesEmbedding) {
+            movies.add(new MovieData(movie.getTitle(), movie.getDescription()));
+        }
+        return movies;
+    }
+
     private Movie findMovie(String title) {
         for (Movie movie : moviesEmbedding) {
             if (movie.getTitle().equalsIgnoreCase(title)) {
