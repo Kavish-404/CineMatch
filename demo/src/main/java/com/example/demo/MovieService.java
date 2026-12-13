@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.springframework.ai.embedding.EmbeddingModel;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.Model.Movie;
 import com.example.demo.Model.MovieData;
+import com.example.demo.Model.MovieMatch;
 
 import jakarta.annotation.PostConstruct;
 import tools.jackson.core.type.TypeReference;
@@ -57,6 +59,75 @@ public class MovieService {
             System.out.println(Arrays.toString(movie.getEmbedding()));
         }
 
+    }
+
+    private Movie findMovie(String title) {
+        for (Movie movie : moviesEmbedding) {
+            if (movie.getTitle().equalsIgnoreCase(title)) {
+                return movie;
+            }
+        }
+
+        throw new IllegalArgumentException(
+                "Movie not found: " + title);
+    }
+
+    public List<MovieMatch> search(String query) {
+        float[] userQuery = embeddingModel.embed(query);
+
+        List<MovieMatch> matchs = new ArrayList<>();
+
+        for (Movie movie : moviesEmbedding) {
+            double similarity = cosine(userQuery, movie.getEmbedding());
+
+            MovieMatch match = new MovieMatch(movie.getTitle(), movie.getDescription(), similarity);
+
+            matchs.add(match);
+
+        }
+
+        sortBySimilarity(matchs);
+
+        return topKMatches(matchs, 3);
+    }
+
+    private double cosine(float[] a, float[] b) {
+        double dotProduct = 0.0;
+        double normA = 0.0;
+        double normB = 0.0;
+
+        for (int i = 0; i < a.length; i++) {
+            dotProduct += (a[i] * b[i]);
+            normA += (a[i] * a[i]);
+            normB += (b[i] * b[i]);
+        }
+
+        if (normA == 0 || normB == 0) {
+            return 0.0;
+        }
+
+        return dotProduct / (Math.sqrt(normA) * Math.sqrt(normB));
+    }
+
+    private void sortBySimilarity(List<MovieMatch> matches) {
+        Collections.sort(matches,
+                (first, second) -> Double.compare(
+                        second.getMatch(),
+                        first.getMatch()));
+    }
+
+    private List<MovieMatch> topKMatches(
+            List<MovieMatch> matches, int limit) {
+
+        List<MovieMatch> topMatches = new ArrayList<>();
+
+        int numberOfMatches = Math.min(limit, matches.size());
+
+        for (int i = 0; i < numberOfMatches; i++) {
+            topMatches.add(matches.get(i));
+        }
+
+        return topMatches;
     }
 
 }
